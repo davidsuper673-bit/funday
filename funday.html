@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FanDay — Твой генератор приключений</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --accent: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        header {
+            text-align: center;
+            padding: 50px 20px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin: 0;
+            background: var(--accent);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            margin-top: 10px;
+            font-size: 1.1rem;
+        }
+
+        .btn-generate {
+            margin-top: 30px;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: white;
+            background: var(--accent);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 10px 20px rgba(168, 85, 247, 0.3);
+        }
+
+        .btn-generate:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 30px rgba(168, 85, 247, 0.5);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 20px;
+            width: 90%;
+            max-width: 1200px;
+            padding: 50px 0;
+        }
+
+        .card-container {
+            perspective: 1000px;
+            height: 200px;
+            transition: opacity 0.5s ease;
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .card.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            padding: 15px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        .card-front {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            font-size: 2rem;
+            color: rgba(255,255,255,0.2);
+        }
+
+        .card-back {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            transform: rotateY(180deg);
+            font-size: 0.9rem;
+        }
+
+        .btn-cancel {
+            margin-top: 15px;
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            color: #f87171;
+            padding: 5px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .btn-cancel:hover {
+            background: rgba(239, 68, 68, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>FanDay</h1>
+        <div class="subtitle">30 карт. 30 шансов сделать день ярче.</div>
+        <button class="btn-generate" onclick="generateAll()">GENERATE RANDOM</button>
+    </header>
+
+    <div class="grid" id="cardGrid">
+        </div>
+
+    <script>
+        const tasks = [
+            "Позвони маме и скажи, что любишь её!",
+            "Сделай 20 приседаний прямо сейчас.",
+            "Напиши папе и спроси его совет дня.",
+            "Выпей стакан воды медленно.",
+            "Удали 5 ненужных фото из галереи.",
+            "Приготовь что-то новое сегодня.",
+            "Послушай песню, которую любил в детстве.",
+            "Сделай комплимент незнакомцу.",
+            "Прочитай 10 страниц любой книги.",
+            "Не пользуйся соцсетями 30 минут.",
+            "Запиши 3 цели на завтра.",
+            "Посмотри в окно и найди 5 красных предметов.",
+            "Сделай разминку для шеи.",
+            "Отправь маме смешной мем.",
+            "Узнай у папы историю из его школы.",
+            "Наведи порядок на рабочем столе.",
+            "Постой в планке 30 секунд.",
+            "Улыбнись своему отражению в зеркале.",
+            "Напиши старому другу: 'Как дела?'",
+            "Выйди на улицу на 5 минут без телефона.",
+            "Сделай бумажный самолетик и запусти его.",
+            "Придумай новое слово и его значение.",
+            "Послушай шум природы (запись).",
+            "Завари вкусный чай.",
+            "Попробуй почистить зубы другой рукой.",
+            "Найди рецепт блюда, которое никогда не ел.",
+            "Посмотри короткое видео про космос.",
+            "Напиши записку с пожеланием и оставь её где-то.",
+            "Сфотографируй небо.",
+            "Просто глубоко подыши 1 минуту."
+        ];
+
+        function createCards() {
+            const grid = document.getElementById('cardGrid');
+            grid.innerHTML = '';
+            
+            // Перемешиваем задания
+            const shuffledTasks = [...tasks].sort(() => Math.random() - 0.5);
+
+            for (let i = 0; i < 30; i++) {
+                const container = document.createElement('div');
+                container.className = 'card-container';
+                container.id = `container-${i}`;
+
+                container.innerHTML = `
+                    <div class="card" onclick="flipCard(this)">
+                        <div class="card-face card-front">${i + 1}</div>
+                        <div class="card-back card-face">
+                            <p>${shuffledTasks[i]}</p>
+                            <button class="btn-cancel" onclick="cancelCard(event, ${i})">Отменить</button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(container);
+            }
+        }
+
+        function flipCard(card) {
+            card.classList.toggle('is-flipped');
+        }
+
+        function cancelCard(event, index) {
+            event.stopPropagation(); // Чтобы карта не закрылась обратно при нажатии на кнопку
+            const container = document.getElementById(`container-${index}`);
+            container.style.opacity = '0';
+            setTimeout(() => {
+                container.style.visibility = 'hidden';
+            }, 500);
+        }
+
+        function generateAll() {
+            createCards();
+        }
+
+        // Инициализация при загрузке
+        createCards();
+    </script>
+</body>
+</html>
